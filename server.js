@@ -64,7 +64,7 @@ function startQuestion(index) {
   game.round += 1;
   game.qIndex = index;
   game.q = q;
-  game.limit = Math.max(5, Math.min(300, Number(q.time) || 20));
+  game.limit = Math.max(5, Math.min(300, Number(q.time) || 30));
   game.startedAt = Date.now();
   game.submissions = [];
   game.stat = null;
