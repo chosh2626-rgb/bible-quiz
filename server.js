@@ -67,6 +67,7 @@ function startQuestion(index) {
   game.limit = Math.max(5, Math.min(300, Number(q.time) || 20));
   game.startedAt = Date.now();
   game.submissions = [];
+  game.stat = null;
   game.seen = new Map();
   game.used.add(index);
   game.timer = setTimeout(reveal, game.limit * 1000 + 500);
@@ -78,11 +79,15 @@ function reveal() {
   if (game.phase !== 'question') return;
   clearTimeout(game.timer);
   game.phase = 'reveal';
-  const limitMs = game.limit * 1000;
+  for (const s of game.submissions) s.correct = s.choice === game.q.answer;
+  // 정답률(전체 참가 인원 중 맞힌 사람 비율)에 따라 이 문제의 점수를 정함 → 어려운 문제일수록 높은 점수
+  const total = Math.max(players.size, game.submissions.length);
+  const correctCount = game.submissions.filter((s) => s.correct).length;
+  const rate = total ? (correctCount / total) * 100 : 0;
+  const worth = pointsForRate(rate);
+  game.stat = { total, correctCount, rate: Math.round(rate * 10) / 10, worth };
   for (const s of game.submissions) {
-    s.correct = s.choice === game.q.answer;
-    // 정답: 500~1000점 (빠를수록 높음), 오답: 0점
-    s.points = s.correct ? 1000 - Math.round(500 * Math.min(1, s.elapsed / limitMs)) : 0;
+    s.points = s.correct ? worth : 0; // 맞히면 worth점, 틀리면 0점
     const p = players.get(s.pid);
     if (p && s.correct) {
       p.score += s.points;
@@ -91,6 +96,13 @@ function reveal() {
     }
   }
   broadcast(true);
+}
+
+// 점수표: 80% 이상 5점 / 70~80% 6점 / 60~70% 7점 / 50~60% 8점 / 40~50% 9점 / 40% 이하 10점
+const SCORE_TABLE = [[80, 5], [70, 6], [60, 7], [50, 8]];
+function pointsForRate(rate) {
+  for (const [min, pts] of SCORE_TABLE) if (rate >= min) return pts;
+  return rate > 40 ? 9 : 10;
 }
 
 function goLobby() {
@@ -165,6 +177,7 @@ function buildState() {
     },
   };
   if (isReveal && game.q) {
+    st.stat = game.stat;
     st.optionCounts = game.q.options.map((_, i) => subs.filter((s) => s.choice === i).length);
     const correctSubs = subs.filter((s) => s.correct);
     st.fastestCorrect = correctSubs.slice(0, 10).map((s) => pubSub(s, true));
@@ -197,7 +210,7 @@ function meFor(pid, ctx) {
 // 참가자에게는 꼭 필요한 정보만 보냄 (인원이 많아도 가볍게)
 function playerBase(st) {
   return { v: version, phase: st.phase, round: st.round, qIndex: st.qIndex, question: st.question,
-    startedAt: st.startedAt, limit: st.limit, playerCount: st.playerCount };
+    startedAt: st.startedAt, limit: st.limit, playerCount: st.playerCount, stat: st.stat || null };
 }
 function playerPayload(pid, ctx) {
   if (game.phase === 'question' && players.has(pid) && !game.seen.has(pid)) game.seen.set(pid, Date.now());

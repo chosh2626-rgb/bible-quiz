@@ -32,6 +32,7 @@
       <li><b>정답 공개</b><br>시간이 다 되거나 모두 제출하면 자동으로 정답이 나와요.<br>기다리기 싫으면 <u>[마감하고 정답 공개]</u>를 누르세요.</li>
       <li><b>다음 문제 / 순위</b><br><u>[🎲 다음 문제]</u>로 계속 진행하고, 중간중간 <u>[🏆 순위 보기]</u>로 연령대별 순위를 보여 주세요.</li>
       <li><b>새 대회 시작</b><br>오른쪽 위 <u>[♻️ 초기화]</u>를 누르면 점수가 0점이 돼요.</li>
+      <li><b>점수 계산</b><br>전체 참가자 중 맞힌 사람의 비율(정답률)로 문제 점수가 정해져요. 어려운 문제일수록 점수가 높아요. 틀리면 0점.<br><table class="score-table"><tr><th>정답률</th><td>80% 이상</td><td>70~80%</td><td>60~70%</td><td>50~60%</td><td>40~50%</td><td>40% 이하</td></tr><tr><th>점수</th><td>5점</td><td>6점</td><td>7점</td><td>8점</td><td>9점</td><td>10점</td></tr></table><small>점수가 같으면 정답을 더 빨리 낸 사람(맞힌 문제의 걸린 시간 합계가 짧은 사람)이 앞 순위예요.</small></li>
     </ol>
     <p class="tip">💡 QR코드 아래에 <b>✅ 데이터·와이파이 모두 접속</b>이 보이면 휴대폰 데이터(LTE·5G)로도 들어올 수 있어요.<br>⏳ 표시가 보이면 잠시 기다리세요. QR코드가 자동으로 바뀌어요.</p>
   </div>
@@ -289,6 +290,7 @@ function revealView() {
   const q = S.question;
   return `<section class="play">
     <div class="q-head"><span class="q-num">${q.no}번 문제</span><span class="pill">정답 공개!</span>
+      ${S.stat ? `<span class="rate-banner">정답률 <b>${S.stat.rate}%</b> <small>(${S.stat.correctCount}/${S.stat.total}명)</small> → 정답자 <b>+${S.stat.worth}점</b></span>` : ''}
       <span class="answer-banner">정답: <b>${esc(q.options[q.answer])}</b>${q.ref ? ` <small>(${esc(q.ref)})</small>` : ''}</span></div>
     ${qBlock(true)}
     ${optsHtml(true)}
