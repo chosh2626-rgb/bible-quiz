@@ -2,6 +2,7 @@
 
 👉 **자세한 사용법은 `GUIDE.html`(사용설명서)을 더블클릭해서 보세요.** (그림 포함)
 👉 **참가자가 100명이 넘으면 `GUIDE_CLOUD.html`(인터넷 서버에 올리기)을 보세요.**
+👉 **Vercel에 올려서 쓰려면 `GUIDE_VERCEL.html`을 보세요.** (컴퓨터를 켜 두지 않아도 돼요)
 
 ## 아주 짧은 사용법
 1. (처음 한 번만) https://nodejs.org/ko 에서 초록색 LTS 버튼 → 설치
@@ -39,5 +40,7 @@
 - `render.yaml` : 인터넷 서버(Render) 설정
 - `public/login.html` : 인터넷 서버용 진행자 로그인 화면
 - `GUIDE_CLOUD.html` : 인터넷 서버에 올리는 방법
+- `vercel.json`, `api/quiz.js`, `lib/` : Vercel용 설정과 서버 (상태는 Upstash Redis에 저장)
+- `GUIDE_VERCEL.html` : Vercel에 올리는 방법
 - `public/` : 화면 파일 (진행자 화면 host.html, 참가자 화면 join.html)
 - `questions.json` : 문제 100개

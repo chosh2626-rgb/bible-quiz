@@ -63,7 +63,7 @@ const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Typ
 
 // ---------- 서버 연결 ----------
 // 기본은 실시간 연결(SSE). 잘 안 되면 자동으로 '주기적 확인' 방식으로 바꿈.
-let usePoll = /trycloudflare\.com$/.test(location.hostname) || new URLSearchParams(location.search).has('poll');
+let usePoll = /trycloudflare\.com$|\.vercel\.app$/.test(location.hostname) || new URLSearchParams(location.search).has('poll');
 let pollTimer = null, ver = -1, sseFails = 0, gotAny = false;
 
 function onState(d) {

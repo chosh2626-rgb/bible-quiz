@@ -106,6 +106,9 @@ let picked = 0;          // 목록에서 고른 문제
 // ---------- 참가 주소 / QR ----------
 async function initInfo() {
   const info = await fetch('/api/info').then((r) => r.json());
+  MODE = info.mode || 'sse';
+  // 인터넷 서버(Vercel)에서는 비밀번호로 로그인해야 진행자 화면을 쓸 수 있음
+  if (MODE === 'poll' && !info.auth) { location.replace('/login.html'); return false; }
   if (['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname) && info.ips.length) {
     lanUrl = `http://${info.ips[0]}:${location.port || 80}/`;
   }
@@ -118,14 +121,31 @@ function qrSvg(text) {
 }
 
 // ---------- 서버 연결 ----------
+let MODE = 'sse';        // sse: 실시간 연결(내 컴퓨터·Render) / poll: 1초마다 확인(Vercel)
+function onHostState(d) {
+  S = d;
+  offset = S.serverNow - Date.now();
+  if (S.round !== lastRound && S.phase === 'question') { override = null; lastRound = S.round; }
+  render();
+}
 function connect() {
+  if (MODE === 'poll') return hostPoll();
   const es = new EventSource('/api/events?role=host');
-  es.onmessage = (e) => {
-    S = JSON.parse(e.data);
-    offset = S.serverNow - Date.now();
-    if (S.round !== lastRound && S.phase === 'question') { override = null; lastRound = S.round; }
-    render();
-  };
+  es.onmessage = (e) => onHostState(JSON.parse(e.data));
+}
+async function hostPoll() {
+  try {
+    const r = await fetch('/api/state', { cache: 'no-store' });
+    if (r.status === 403) return location.replace('/login.html');
+    const d = await r.json();
+    if (d.error) hostBanner(d.error); else { hostBanner(''); onHostState(d); }
+  } catch { hostBanner('📶 서버와 연결이 불안정해요… 다시 연결하는 중'); }
+  setTimeout(hostPoll, S && S.phase === 'question' ? 600 : 1200);
+}
+function hostBanner(msg) {
+  let b = document.getElementById('netBanner');
+  if (!b) { b = document.createElement('div'); b.id = 'netBanner'; b.className = 'net-banner'; document.body.appendChild(b); }
+  b.textContent = msg; b.classList.toggle('hidden', !msg);
 }
 const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then((r) => r.json());
 
@@ -445,9 +465,7 @@ $('#qImport').onchange = async (e) => {
 };
 $('#btnManage').onclick = () => { drawRows(); resetForm(); manage.showModal(); };
 
-loadQuestions();
-initInfo();
-connect();
+initInfo().then((ok) => { if (ok === false) return; loadQuestions(); connect(); });
 </script>
 </body>
 </html>
