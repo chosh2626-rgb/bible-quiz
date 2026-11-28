@@ -1,6 +1,6 @@
 // 집밥 프로젝트 은혜제 서버 (외부 패키지 없이 Node.js만으로 실행)
 // 내 컴퓨터에서: node server.js  →  진행자 화면 http://localhost:3000/host
-// 인터넷 서버(Render 등)에서: 환경변수 HOST_PASSWORD(진행자 비밀번호)를 꼭 정해 주세요.
+// 인터넷 서버(Render 등)에서도 진행자 비밀번호 없이 바로 /host 로 들어가요.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -14,8 +14,6 @@ const Q_FILE = path.join(__dirname, 'questions.json');
 const PUB = path.join(__dirname, 'public');
 // 인터넷 서버(Render 등)에서 실행 중인지
 const CLOUD = !!(process.env.RENDER || process.env.CLOUD);
-const HOST_PASSWORD = String(process.env.HOST_PASSWORD || '');
-const HOST_TOKEN = HOST_PASSWORD ? crypto.createHash('sha256').update('quiz-host:' + HOST_PASSWORD).digest('hex') : '';
 
 // ---------------- 상태 ----------------
 let questions = loadQuestions();
@@ -261,10 +259,6 @@ function lanIPs() {
     .filter((i) => i && i.family === 'IPv4' && !i.internal && !i.address.startsWith('169.254.'))
     .map((i) => i.address).sort((a, b) => score(a) - score(b));
 }
-function cookie(req, name) {
-  const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
-  return m ? m[1] : '';
-}
 // 서버가 켜질 때마다 바뀌는 번호. 화면 파일 주소 뒤에 붙여서
 // 브라우저가 예전 디자인(style.css)을 계속 쓰지 않고 항상 새 파일을 받게 함
 const BUILD = Date.now().toString(36);
@@ -284,21 +278,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
   try {
-    // 인터넷을 거쳐 들어온 요청(터널·인터넷 서버)은 진행자 비밀번호가 있어야 진행자 기능을 쓸 수 있음
-    const remote = CLOUD || !!req.headers['cf-connecting-ip'] || !!req.headers['x-forwarded-for'];
-    const hostOnly = p === '/host' || p === '/host.html' || (p.startsWith('/api/host/') && p !== '/api/host/login') ||
-      (p === '/api/questions' && req.method !== 'GET') || (p === '/api/events' && url.searchParams.get('role') === 'host');
-    if (remote && hostOnly && !(HOST_TOKEN && cookie(req, 'qh') === HOST_TOKEN)) {
-      if (p === '/host' || p === '/host.html') return sendFile(res, path.join(PUB, 'login.html'));
-      return json(res, 403, { error: '진행자 로그인이 필요해요.' });
-    }
-    if (p === '/api/host/login' && req.method === 'POST') {
-      const b = await readBody(req);
-      if (!HOST_TOKEN) return json(res, 400, { error: '진행자 비밀번호(HOST_PASSWORD)가 정해져 있지 않아요. 진행자 컴퓨터에서만 열 수 있어요.' });
-      if (String(b.password || '') !== HOST_PASSWORD) return json(res, 401, { error: '비밀번호가 맞지 않아요.' });
-      res.setHeader('Set-Cookie', `qh=${HOST_TOKEN}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400${CLOUD ? '; Secure' : ''}`);
-      return json(res, 200, { ok: true });
-    }
+    if (p === '/api/host/login') return json(res, 200, { ok: true }); // 비밀번호 없음 (예전 화면 호환용)
 
     // --- 주기적 확인 방식 (실시간 연결이 어려운 휴대폰용) ---
     if (p === '/api/poll') {
@@ -405,7 +385,7 @@ server.keepAliveTimeout = 65000;
 server.listen(PORT, () => {
   console.log('\n🧚 집밥 프로젝트 은혜제가 시작되었어요!\n');
   if (CLOUD) {
-    console.log(`  인터넷 서버 모드 (포트 ${PORT}) · 진행자 비밀번호 ${HOST_PASSWORD ? '설정됨 ✅' : '없음 ⚠️  HOST_PASSWORD를 정해 주세요'}`);
+    console.log(`  인터넷 서버 모드 (포트 ${PORT}) · 진행자 화면: /host`);
     return;
   }
   console.log(`  진행자 화면 :  http://localhost:${PORT}/host`);

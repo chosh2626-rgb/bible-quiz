@@ -26,7 +26,7 @@ code{background:#efeaff;padding:2px 8px;border-radius:6px}
 
 <div class="box">
 <b>한눈에 보기</b> — 이 순서대로 4단계만 하면 돼요.<br>
-<span class="num">1</span>Vercel 가입 → <span class="num">2</span>퀴즈 올리기(비밀번호 정하기) → <span class="num">3</span>저장소 연결 → <span class="num">4</span>다시 올리기
+<span class="num">1</span>Vercel 가입 → <span class="num">2</span>퀴즈 올리기 → <span class="num">3</span>저장소 연결 → <span class="num">4</span>다시 올리기
 </div>
 
 <h2>1단계. Vercel 가입하기</h2>
@@ -35,19 +35,14 @@ code{background:#efeaff;padding:2px 8px;border-radius:6px}
 카드 번호는 넣지 않아도 돼요.
 </div>
 
-<h2>2단계. 퀴즈 올리기 (진행자 비밀번호 정하기)</h2>
+<h2>2단계. 퀴즈 올리기</h2>
 <div class="box">
 <h3><span class="num">1</span>보관함 고르기</h3>
 첫 화면에서 <b class="k">Add New…</b> → <b class="k">Project</b><br>
 목록에서 <b>bible-quiz</b> 옆의 <b class="k">Import</b>를 눌러요.<br>
 목록에 없으면 <b class="k">Install</b>(또는 Adjust GitHub App Permissions)를 눌러 bible-quiz를 골라 주세요.
-<h3><span class="num">2</span>진행자 비밀번호 정하기 ← 꼭 해야 해요!</h3>
-설정 화면에서 <b class="k">Environment Variables</b>를 눌러 펼치고 아래처럼 써요.<br>
-• Key(이름): <code>HOST_PASSWORD</code><br>
-• Value(값): 원하는 비밀번호 (예: <code>eunhye2026</code>)<br>
-→ <b class="k">Add</b><br>
 다른 칸(Framework, Root Directory 등)은 <b>건드리지 않아요.</b>
-<h3><span class="num">3</span>올리기</h3>
+<h3><span class="num">2</span>올리기</h3>
 <b class="k">Deploy</b> 클릭 → 1분 정도 기다리면 축하 화면(🎉 Congratulations)이 나와요.<br>
 <b class="k">Continue to Dashboard</b>를 눌러요.
 </div>
@@ -78,7 +73,7 @@ Vercel은 요청이 올 때만 잠깐 켜지는 방식이라, 참가자·점수�
 <h3><span class="num">1</span>진행자 화면 열기</h3>
 Vercel 프로젝트 화면의 <b>Domains</b>에 있는 주소(예: <code>bible-quiz-abc.vercel.app</code>) 뒤에 <code>/host</code>를 붙여 열어요.<br>
 예) <code>https://bible-quiz-abc.vercel.app/host</code><br>
-→ 2단계에서 정한 <b>비밀번호</b> 입력 → QR코드 화면이 나와요. 빔프로젝터에 띄우세요.
+→ 바로 QR코드 화면이 나와요. 빔프로젝터에 띄우세요. (비밀번호 없음)
 <h3><span class="num">2</span>참가자</h3>
 휴대폰 카메라로 QR코드를 찍어요. <b>데이터(LTE·5G)든 와이파이든</b> 상관없어요.<br>
 이름 → 나이대 → <b class="k">입장하기</b>
@@ -105,9 +100,8 @@ Vercel 프로젝트 화면의 <b>Domains</b>에 있는 주소(예: <code>bible-q
 <div class="box">
 <table>
 <tr><th>화면에 나온 말</th><th>할 일</th></tr>
-<tr><td>진행자 비밀번호(HOST_PASSWORD)가 아직 없어요</td><td>Vercel 프로젝트 → <b class="k">Settings</b> → <b class="k">Environment Variables</b>에서 <code>HOST_PASSWORD</code>를 만들고 → 4단계(Redeploy)</td></tr>
+<tr><td>참가자가 진행자 화면을 열 수 있나요?</td><td>진행자 비밀번호가 없어서, 주소 뒤에 <code>/host</code>를 직접 쳐 넣으면 누구나 열 수 있어요. 진행자 화면 주소는 참가자에게 알려 주지 마세요.</td></tr>
 <tr><td>저장소(Upstash Redis)가 아직 연결되지 않았어요</td><td>3단계를 하고 → 4단계(Redeploy)</td></tr>
-<tr><td>비밀번호가 맞지 않아요</td><td>Settings → Environment Variables에서 HOST_PASSWORD 값을 확인 (바꿨다면 Redeploy)</td></tr>
 <tr><td>404 / 페이지를 찾을 수 없어요</td><td>주소 끝이 <code>/host</code>인지 확인. 참가자 주소는 끝에 아무것도 없는 <code>https://….vercel.app/</code></td></tr>
 </table>
 </div>

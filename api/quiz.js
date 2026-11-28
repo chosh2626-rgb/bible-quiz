@@ -1,11 +1,7 @@
 // Vercel 서버 함수: 모든 /api/... 요청을 여기서 처리해요 (vercel.json 의 rewrites 참고)
-// Vercel 설정(Settings → Environment Variables)에 HOST_PASSWORD(진행자 비밀번호)를 꼭 정해 주세요.
-const crypto = require('crypto');
+// 진행자 비밀번호 없이 바로 진행자 화면을 쓸 수 있어요.
 const quiz = require('../lib/quiz');
 const { hasDb } = require('../lib/store');
-
-const HOST_PASSWORD = String(process.env.HOST_PASSWORD || '');
-const HOST_TOKEN = HOST_PASSWORD ? crypto.createHash('sha256').update('quiz-host:' + HOST_PASSWORD).digest('hex') : '';
 
 function json(res, code, obj) {
   res.statusCode = code;
@@ -23,10 +19,6 @@ async function readBody(req) {
     req.on('error', () => resolve({}));
   });
 }
-function cookie(req, name) {
-  const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
-  return m ? m[1] : '';
-}
 function validQuestion(q) {
   return (
     q && typeof q.text === 'string' && q.text.trim() &&
@@ -42,22 +34,12 @@ module.exports = async function handler(req, res) {
   const sub = url.searchParams.get('__p');
   const p = sub != null ? '/api/' + sub.replace(/^\/+/, '') : url.pathname;
   const method = req.method;
-  const isHost = !!(HOST_TOKEN && cookie(req, 'qh') === HOST_TOKEN);
   try {
     if (p === '/api/info') {
-      return json(res, 200, { ips: [], port: 0, net: { publicUrl: '', status: 'cloud', message: '' }, cloud: true, mode: 'poll', auth: isHost, db: hasDb, pw: !!HOST_PASSWORD });
+      return json(res, 200, { ips: [], port: 0, net: { publicUrl: '', status: 'cloud', message: '' }, cloud: true, mode: 'poll', auth: true, db: hasDb, pw: true });
     }
-    if (p === '/api/host/login' && method === 'POST') {
-      const b = await readBody(req);
-      if (!HOST_TOKEN) return json(res, 400, { error: '진행자 비밀번호가 아직 없어요. Vercel → Settings → Environment Variables 에 HOST_PASSWORD 를 만들고 다시 배포(Redeploy)해 주세요.' });
-      if (String(b.password || '') !== HOST_PASSWORD) return json(res, 401, { error: '비밀번호가 맞지 않아요.' });
-      res.setHeader('Set-Cookie', `qh=${HOST_TOKEN}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400; Secure`);
-      return json(res, 200, { ok: true });
-    }
+    if (p === '/api/host/login') return json(res, 200, { ok: true }); // 비밀번호 없음 (예전 화면 호환용)
     if (!hasDb) return json(res, 503, { error: '저장소(Upstash Redis)가 아직 연결되지 않았어요. 사용설명서의 "저장소 연결" 단계를 해 주세요.' });
-
-    const hostOnly = p === '/api/state' || p.startsWith('/api/host/') || (p === '/api/questions' && method !== 'GET');
-    if (hostOnly && !isHost) return json(res, 403, { error: '진행자 로그인이 필요해요.' });
 
     // --- 참가자 ---
     if (p === '/api/poll') return json(res, 200, await quiz.playerPayload(url.searchParams.get('pid'), url.searchParams.get('v')));
@@ -80,11 +62,7 @@ module.exports = async function handler(req, res) {
 
     // --- 진행자 ---
     if (p === '/api/state') return json(res, 200, await quiz.hostState());
-    if (p === '/api/questions' && method === 'GET') {
-      // 정답이 들어 있으므로 진행자만 볼 수 있음
-      if (!isHost) return json(res, 403, { error: '진행자 로그인이 필요해요.' });
-      return json(res, 200, await quiz.getQuestions());
-    }
+    if (p === '/api/questions' && method === 'GET') return json(res, 200, await quiz.getQuestions());
     if (p === '/api/questions' && method === 'PUT') {
       const b = await readBody(req);
       if (!Array.isArray(b) || !b.every(validQuestion)) return json(res, 400, { error: '문제 형식이 올바르지 않아요.' });

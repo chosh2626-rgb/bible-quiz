@@ -38,7 +38,7 @@
 - `server.js` : 서버 프로그램
 - `tunnel.js` : 데이터 접속용 인터넷 주소 만들기 (내 컴퓨터 실행 시)
 - `render.yaml` : 인터넷 서버(Render) 설정
-- `public/login.html` : 인터넷 서버용 진행자 로그인 화면
+- `public/login.html` : (예전 로그인 주소) 진행자 화면으로 바로 이동
 - `GUIDE_CLOUD.html` : 인터넷 서버에 올리는 방법
 - `vercel.json`, `api/quiz.js`, `lib/` : Vercel용 설정과 서버 (상태는 Upstash Redis에 저장)
 - `GUIDE_VERCEL.html` : Vercel에 올리는 방법
