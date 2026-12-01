@@ -122,7 +122,7 @@ function meBar() {
 function stats() {
   const m = S.me;
   return `<div class="stat-row" style="grid-template-columns:1fr 1fr">
-    <div><b>${m.ageRank}위</b><span>${esc(m.age)} (${m.ageTotal}명 중)</span></div>
+    <div>${m.ageRank <= 5 ? `<b>${m.ageRank}위</b>` : '<b class="out5">5위 밖</b>'}<span>${esc(m.age)} 순위</span></div>
     <div><b>${m.rank}위</b><span>전체 (${S.playerCount}명 중)</span></div></div>`;
 }
 

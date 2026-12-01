@@ -171,7 +171,7 @@ function buildState() {
     fastest: subs.slice(0, 10).map((s) => pubSub(s, isReveal)),
     rankings: {
       overall: list.slice(0, 10).map(pubPlayer),
-      byAge: Object.fromEntries(AGES.map((a) => [a, byAge[a].slice(0, 10).map(pubPlayer)])),
+      byAge: Object.fromEntries(AGES.map((a) => [a, byAge[a].slice(0, 5).map(pubPlayer)])), // 연령대별 순위는 5위까지만
     },
   };
   if (isReveal && game.q) {

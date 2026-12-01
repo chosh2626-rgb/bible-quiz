@@ -268,3 +268,4 @@ body.player #send { position: sticky; bottom: 12px; z-index: 5; }
 .score-table { border-collapse: collapse; margin: 8px 0; font-size: 18px; text-align: center; }
 .score-table th, .score-table td { border: 2px solid #e3ddff; padding: 6px 10px; }
 .score-table th { background: #efeaff; }
+.stat-row b.out5 { font-size: 22px; color: var(--sub); }
