@@ -265,7 +265,7 @@ const BUILD = Date.now().toString(36);
 function sendFile(res, full) {
   const ext = path.extname(full);
   if (ext === '.html') {
-    const html = fs.readFileSync(full, 'utf8').replace(/(href|src)="\/(style\.css|qrcode\.js)"/g, `$1="/$2?v=${BUILD}"`);
+    const html = fs.readFileSync(full, 'utf8').replace(/(href|src)="\/(style\.css|qrcode\.js|logo\.png)"/g, `$1="/$2?v=${BUILD}"`);
     res.writeHead(200, { 'Content-Type': MIME[ext], 'Cache-Control': 'no-cache, no-store, must-revalidate' });
     return res.end(html);
   }
