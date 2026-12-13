@@ -137,7 +137,7 @@ function render() {
     html = `${meBar()}<div class="tbar"><i id="tbar"></i></div>
       <div class="p-q"><div class="p-meta"><span class="p-sub">${q.no}번</span>${q.book ? `<span class="book-chip ${q.group === '신약' ? 'nt' : 'ot'}">${esc(q.book)}</span>` : ''}${q.ref ? `<span class="p-sub">📖 ${esc(q.ref)}</span>` : ''}</div>${blanks(q.text)}</div>
       <p class="center p-sub" style="margin:0 0 8px">① 답을 누르고 → ② [제출하기]를 누르세요</p>
-      <div class="choices ${ox ? 'ox' : ''} ${long ? 'long' : ''}" id="choices">${o.map((t, i) => `<button class="choice c${i}" data-i="${i}">${ox ? '' : SHAPES[i]} <span class="ctext">${esc(t)}</span></button>`).join('')}</div>
+      <div class="choices ${ox ? 'ox' : ''} ${long ? 'long' : ''}" id="choices">${o.map((t, i) => `<button class="choice c${i}" data-i="${i}">${ox ? '' : `<span class="shape">${SHAPES[i]}</span>`} <span class="ctext">${esc(t)}</span></button>`).join('')}</div>
 
       <div class="err" id="err"></div>
       <button class="p-btn" id="send" disabled>정답 고르기 👆</button>`;
