@@ -28,6 +28,7 @@ let S = null, offset = 0, es = null, sig = '', selected = null, sending = false;
 
 // ---------- 입장 ----------
 function showJoin(msg = '') {
+  document.body.classList.remove('q-mode');
   sig = 'join';
   stopConn();
   const f = { name: profile.name || '', age: profile.age || '' };
@@ -169,6 +170,7 @@ function render() {
       ${m.score ? stats() : ''}
       <button class="link-btn" onclick="leave()">이름·나이대 바꾸기</button></div>`;
   }
+  document.body.classList.toggle('q-mode', S.phase === 'question'); // 문제 푸는 동안 진한 파란색 화면
   if (key === sig) return; // 같은 화면이면 다시 그리지 않음 (선택 유지)
   sig = key;
   $('#app').innerHTML = html;

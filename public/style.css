@@ -361,3 +361,20 @@ body.player #send { position: sticky; bottom: 12px; z-index: 5; }
 /* 휴대폰: 고른 보기는 금색 테두리로 확실하게 */
 .choices.picked .choice { opacity: .45; }
 .choices.picked .choice.on { opacity: 1; outline: 6px solid #ffd43b; background: #1a4fd1; }
+/* 참가자 휴대폰: 문제 푸는 동안 화면 전체를 진한 파란색 + 흰 글씨로 */
+body.player.q-mode { background: linear-gradient(180deg, #0d2257, #142f77); color: #fff; }
+body.player.q-mode .p-brand,
+body.player.q-mode .me-bar,
+body.player.q-mode .me-bar b { color: #fff; }
+body.player.q-mode .p-sub { color: #c9d8ff; }
+body.player.q-mode .p-q { background: #1c3d8f; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.25); border: 2px solid rgba(255,255,255,.18); }
+body.player.q-mode .p-q .p-sub { color: #c9d8ff; }
+body.player.q-mode .blank { color: #ffd43b; border-bottom-color: #ffd43b; }
+body.player.q-mode .tbar { background: rgba(255,255,255,.18); }
+body.player.q-mode .tbar i { background: linear-gradient(90deg, #ffd43b, #ffffff); }
+body.player.q-mode .choice { background: #2350c4; box-shadow: 0 6px 0 #0a1c4a; border: 2px solid rgba(255,255,255,.25); }
+body.player.q-mode .choices.picked .choice.on { background: #2f66f0; }
+body.player.q-mode .p-card { background: #1c3d8f; color: #fff; }
+body.player.q-mode .p-card h2 { color: #fff; }
+body.player.q-mode .err { color: #ffb3b3; }
+body.player.q-mode .p-btn { background: linear-gradient(135deg, #ffd43b, #ffa94d); color: #1b2a5a; }
