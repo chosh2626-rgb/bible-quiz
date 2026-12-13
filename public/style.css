@@ -324,3 +324,12 @@ body.player #send { position: sticky; bottom: 12px; z-index: 5; }
 .one-age .big-rank .rk { font-size: 60px; }
 .one-age .big-rank .nm { font-size: clamp(34px, 4vw, 60px); }
 .one-age .big-rank .sc { font-size: 32px; }
+/* 연령대 순위 안의 전체 1~3위 표시 */
+.ov-tag { display: inline-block; font-style: normal; font-size: 13px; background: #fff4c2; color: #b35c00; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+.rank-list li.is-overall { background: #fffbea; border-radius: 10px; }
+.rank-list li.is-overall .nm small { display: none; }
+.big-rank li.is-overall { background: #fff8db; outline: 2px dashed #f2c94c; }
+.big-rank .ov-tag { font-size: 18px; margin: 2px 0; }
+.age-board .rank-list .nm { display: flex; align-items: center; min-width: 0; }
+/* 80대 줄에 6~8명이 들어갈 때 칸이 좁아지므로 글씨를 조금 줄임 */
+.big-age:not(.one-age) .big-rank .nm { font-size: clamp(22px, 2.6vw, 44px); }

@@ -44,7 +44,7 @@
       <li><b>문제 내기</b><br>🎲 <u>[무작위 문제]</u>를 누르거나, 목록에서 문제를 골라 <u>[▶ 이 문제 시작]</u>을 누르세요.</li>
       <li><b>답 고르기</b><br>참가자는 휴대폰에서 보기를 하나 누르고 <u>[제출하기]</u>를 누르면 끝!<br>화면에 제출한 순서가 바로 보여요.</li>
       <li><b>정답 공개</b><br>시간이 다 되거나 모두 제출하면 자동으로 정답이 나와요.<br>기다리기 싫으면 <u>[마감하고 정답 공개]</u>를 누르세요.</li>
-      <li><b>다음 문제 / 순위</b><br><u>[🎲 다음 문제]</u>로 계속 진행하고, 중간중간 <u>[🏆 연령대별 순위]</u>, 연령대를 합친 1~3위는 <u>[🥇 전체 순위]</u>로 보여 주세요.<br>순위 화면의 <u>[30대 미만] [40대] … [80대 이상]</u> 버튼을 누르면 그 연령대의 1~5위만 크게 보여요.</li>
+      <li><b>다음 문제 / 순위</b><br><u>[🎲 다음 문제]</u>로 계속 진행하고, 중간중간 <u>[🏆 연령대별 순위]</u>, 연령대를 합친 1~3위는 <u>[🥇 전체 순위]</u>로 보여 주세요.<br>순위 화면의 <u>[30대 미만] [40대] … [80대 이상]</u> 버튼을 누르면 그 연령대의 1~5위만 크게 보여요.<br>그 연령대에 전체 1~3위가 있으면 그 사람 수만큼 더 보여요(예: 50대 1위가 전체 1위면 50대는 1~6위). 전체 순위에 든 사람에게는 “🥇 전체 1위” 표시가 붙어요.</li>
       <li><b>새 대회 시작</b><br>오른쪽 위 <u>[♻️ 초기화]</u>를 누르면 점수가 0점이 돼요.</li>
       <li><b>점수 계산</b><br>전체 참가자 중 맞힌 사람의 비율(정답률)로 문제 점수가 정해져요. 어려운 문제일수록 점수가 높아요. 틀리면 0점.<br><table class="score-table"><tr><th>정답률</th><td>80% 이상</td><td>70~80%</td><td>60~70%</td><td>50~60%</td><td>40~50%</td><td>40% 이하</td></tr><tr><th>점수</th><td>5점</td><td>6점</td><td>7점</td><td>8점</td><td>9점</td><td>10점</td></tr></table><small>점수가 같으면 정답을 더 빨리 낸 사람(맞힌 문제의 걸린 시간 합계가 짧은 사람)이 앞 순위예요.</small></li>
     </ol>
@@ -350,8 +350,10 @@ function revealView() {
   </section>`;
 }
 
+// 전체 1~3위에 든 사람 표시
+const ovTag = (p) => (p.overall ? `<em class="ov-tag">🥇 전체 ${p.overall}위</em>` : '');
 function rankLi(p, i, showAge = true) {
-  return `<li><span class="rk">${medal(i)}</span><span class="nm">${esc(p.name)}${showAge ? `<small>${esc(p.age)}</small>` : ''}</span><span class="sc">${p.score}점</span></li>`;
+  return `<li class="${p.overall ? 'is-overall' : ''}"><span class="rk">${medal(i)}</span><span class="nm">${esc(p.name)}${showAge ? `<small>${esc(p.age)}</small>` : ''}${ovTag(p)}</span><span class="sc">${p.score}점</span></li>`;
 }
 
 function boardView() {
@@ -363,16 +365,16 @@ function boardView() {
     const a = S.ages[i];
     const list = R.byAge[a] || [];
     body = `<div class="age-col big-age one-age age${i}"><h3>${esc(a)} 순위 <small>(${S.ageCounts[a]}명 참가)</small></h3>
-      <ol class="big-rank">${list.length ? list.slice(0, 5).map((p, j) => `<li><span class="rk">${medal(j)}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}점</span></li>`).join('')
+      <ol class="big-rank">${list.length ? list.map((p, j) => `<li class="${p.overall ? 'is-overall' : ''}"><span class="rk">${medal(j)}</span><span class="nm">${esc(p.name)}</span>${ovTag(p)}<span class="sc">${p.score}점</span></li>`).join('')
         : '<li class="empty">참가자 없음</li>'}</ol></div>`;
   } else if (boardTab === 'age') {
     // 윗줄: 나머지 연령대 / 아랫줄: 마지막 연령대(80대 이상)를 크게
     const last = S.ages.length - 1;
     const big = S.ages[last];
     body = `<div class="age-board">${S.ages.slice(0, last).map((a, i) => `<div class="age-col age${i}"><h3>${a}</h3><ol class="rank-list">${
-      R.byAge[a].length ? R.byAge[a].slice(0, 5).map((p, j) => rankLi(p, j, false)).join('') : '<li class="empty">참가자 없음</li>'}</ol></div>`).join('')}</div>
+      R.byAge[a].length ? R.byAge[a].map((p, j) => rankLi(p, j, false)).join('') : '<li class="empty">참가자 없음</li>'}</ol></div>`).join('')}</div>
       <div class="age-col big-age age${last}"><h3>👑 ${big}</h3>
-        <ol class="big-rank">${R.byAge[big].length ? R.byAge[big].slice(0, 5).map((p, j) => `<li><span class="rk">${medal(j)}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}점</span></li>`).join('')
+        <ol class="big-rank" style="grid-template-columns:repeat(${Math.max(5, R.byAge[big].length)}, 1fr)">${R.byAge[big].length ? R.byAge[big].map((p, j) => `<li class="${p.overall ? 'is-overall' : ''}"><span class="rk">${medal(j)}</span><span class="nm">${esc(p.name)}</span>${ovTag(p)}<span class="sc">${p.score}점</span></li>`).join('')
           : '<li class="empty">참가자 없음</li>'}</ol></div>`;
   } else {
     // 모든 연령대를 합친 1~3위: 가운데 1위, 왼쪽 2위, 오른쪽 3위 (시상대)

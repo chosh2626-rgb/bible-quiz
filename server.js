@@ -171,7 +171,15 @@ function buildState() {
     fastest: subs.slice(0, 10).map((s) => pubSub(s, isReveal)),
     rankings: {
       overall: list.slice(0, 3).map(pubPlayer), // 전체 순위는 3위까지만
-      byAge: Object.fromEntries(AGES.map((a) => [a, byAge[a].slice(0, 5).map(pubPlayer)])), // 연령대별 순위는 5위까지만
+      // 연령대별 순위: 5위까지 + 그 연령대에 전체 1~3위가 있으면 그 수만큼 더 보여 줌
+      // (전체 1~3위는 늘 그 연령대 맨 위에 있으므로, 전체 순위에 든 사람을 빼고도 5명이 보이게 됨)
+      byAge: (() => {
+        const top3 = new Map(list.slice(0, 3).map((p, i) => [p.id, i + 1]));
+        return Object.fromEntries(AGES.map((a) => {
+          const k = byAge[a].filter((p) => top3.has(p.id)).length;
+          return [a, byAge[a].slice(0, 5 + k).map((p) => ({ ...pubPlayer(p), overall: top3.get(p.id) || 0 }))];
+        }));
+      })(),
     },
   };
   if (isReveal && game.q) {
@@ -199,6 +207,7 @@ function meFor(pid, ctx) {
     name: p.name, age: p.age, score: p.score, correct: p.correct,
     rank: ctx.rank.get(pid)?.rank, ageRank: ctx.rank.get(pid)?.ageRank,
     ageTotal: ctx.st.ageCounts[p.age],
+    ageShow: 5 + ctx.st.rankings.overall.filter((o) => o.age === p.age).length, // 이 연령대에서 보여 주는 순위 수
     sub: s
       ? { choice: s.choice, order: idx + 1, elapsed: s.elapsed, correct: isReveal ? s.correct : null, points: isReveal ? s.points : null }
       : null,
