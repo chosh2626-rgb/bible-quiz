@@ -9,7 +9,7 @@ const crypto = require('crypto');
 const { startTunnel } = require('./tunnel');
 
 const PORT = Number(process.env.PORT) || 3000;
-const AGES = ['30대 미만', '40대', '50대', '60대', '70대', '80대 이상'];
+const AGES = ['30대와 30대 미만', '40대', '50대', '60대', '70대', '80대 이상'];
 const Q_FILE = path.join(__dirname, 'questions.json');
 const PUB = path.join(__dirname, 'public');
 // 인터넷 서버(Render 등)에서 실행 중인지
@@ -167,7 +167,7 @@ function buildState() {
     ages: AGES,
     ageCounts,
     // 연령대별 참가자 명단 (들어온 순서)
-    roster: AGES.map((a) => ({ age: a, names: [...players.values()].filter((p) => p.age === a).map((p) => p.name) })),
+    roster: AGES.map((a) => ({ age: a, count: ageCounts[a] })), // 대기실에는 인원만 (이름은 보내지 않음)
     fastest: subs.slice(0, 10).map((s) => pubSub(s, isReveal)),
     rankings: {
       overall: list.slice(0, 3).map(pubPlayer), // 전체 순위는 3위까지만

@@ -333,3 +333,20 @@ body.player #send { position: sticky; bottom: 12px; z-index: 5; }
 .age-board .rank-list .nm { display: flex; align-items: center; min-width: 0; }
 /* 80대 줄에 6~8명이 들어갈 때 칸이 좁아지므로 글씨를 조금 줄임 */
 .big-age:not(.one-age) .big-rank .nm { font-size: clamp(22px, 2.6vw, 44px); }
+/* 대기실: 인원만 크게 */
+.age-colbox.count-only .ac-head { padding: 18px 6px 16px; }
+.age-colbox.count-only .ac-head span { white-space: normal; font-size: 20px; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
+.age-colbox.count-only .ac-head b { font-size: 64px; }
+.age-colbox.count-only .ac-head b small { font-size: 22px; margin-left: 2px; }
+/* 긴 연령대 이름(30대와 30대 미만)이 줄바꿈되어도 보기 좋게 */
+.age-col h3 { line-height: 1.2; }
+.age-best .ab .t { white-space: normal; }
+/* 좁은 화면: 메뉴 글자가 중간에서 끊기지 않게 */
+.top-actions .btn { white-space: nowrap; }
+@media (max-width: 1200px) {
+  .logo { font-size: 17px; white-space: nowrap; }
+  #playerCount { font-size: 13px; padding: 4px 10px; }
+  .top-actions { gap: 4px; }
+  .top-actions .btn { font-size: 12px; padding: 6px 7px; }
+  .topbar .church-logo { height: 32px; }
+}
