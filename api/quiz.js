@@ -1,7 +1,7 @@
 // Vercel 서버 함수: 모든 /api/... 요청을 여기서 처리해요 (vercel.json 의 rewrites 참고)
 // 진행자 비밀번호 없이 바로 진행자 화면을 쓸 수 있어요.
 const quiz = require('../lib/quiz');
-const { hasDb } = require('../lib/store');
+const { hasDb, mode: storeMode, envNames } = require('../lib/store');
 
 function json(res, code, obj) {
   res.statusCode = code;
@@ -36,10 +36,14 @@ module.exports = async function handler(req, res) {
   const method = req.method;
   try {
     if (p === '/api/info') {
-      return json(res, 200, { ips: [], port: 0, net: { publicUrl: '', status: 'cloud', message: '' }, cloud: true, mode: 'poll', auth: true, db: hasDb, pw: true });
+      return json(res, 200, { ips: [], port: 0, net: { publicUrl: '', status: 'cloud', message: '' }, cloud: true, mode: 'poll', auth: true, db: hasDb, store: storeMode, pw: true,
+        // 진단용: 저장소 관련 환경변수 '이름'만, 지금 실행 중인 배포 정보 (값은 보내지 않음)
+        envNames,
+        deploy: { env: process.env.VERCEL_ENV || '', url: process.env.VERCEL_URL || '', commit: (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7),
+          repo: process.env.VERCEL_GIT_REPO_SLUG || '', project: process.env.VERCEL_PROJECT_PRODUCTION_URL || '' } });
     }
     if (p === '/api/host/login') return json(res, 200, { ok: true }); // 비밀번호 없음 (예전 화면 호환용)
-    if (!hasDb) return json(res, 503, { error: '저장소(Upstash Redis)가 아직 연결되지 않았어요. 사용설명서의 "저장소 연결" 단계를 해 주세요.' });
+    // 저장소가 없어도 임시 저장(메모리)으로 동작함 → 참가자는 QR로 바로 들어올 수 있음
 
     // --- 참가자 ---
     if (p === '/api/poll') return json(res, 200, await quiz.playerPayload(url.searchParams.get('pid'), url.searchParams.get('v')));
@@ -61,7 +65,7 @@ module.exports = async function handler(req, res) {
     }
 
     // --- 진행자 ---
-    if (p === '/api/state') return json(res, 200, await quiz.hostState());
+    if (p === '/api/state') return json(res, 200, { ...(await quiz.hostState()), store: storeMode });
     if (p === '/api/results') return json(res, 200, await quiz.results()); // 결과 내려받기
     if (p === '/api/questions' && method === 'GET') return json(res, 200, await quiz.getQuestions());
     if (p === '/api/questions' && method === 'PUT') {
