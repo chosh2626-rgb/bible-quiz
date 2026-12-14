@@ -122,6 +122,14 @@ function resetGame(clearPlayers) {
 // ---------------- 순위 계산 ----------------
 const cmp = (a, b) =>
   b.score - a.score || b.correct - a.correct || a.totalTime - b.totalTime || a.joinedAt - b.joinedAt;
+// 결과 내려받기용: 모든 참가자의 전체 순위·연령대 순위·점수
+function resultRows(list) {
+  const ageSeen = {};
+  return list.sort(cmp).map((p, i) => {
+    ageSeen[p.age] = (ageSeen[p.age] || 0) + 1;
+    return { rank: i + 1, name: p.name, age: p.age, ageRank: ageSeen[p.age], score: p.score, correct: p.correct, totalTime: p.totalTime };
+  });
+}
 const pubPlayer = (p) => ({ name: p.name, age: p.age, score: p.score, correct: p.correct });
 const pubSub = (s, showAnswer) => {
   const p = players.get(s.pid) || { name: '(나감)', age: '-' };
@@ -346,6 +354,7 @@ const server = http.createServer(async (req, res) => {
 
     // --- 진행자 API ---
     if (p === '/api/info') return json(res, 200, { ips: CLOUD ? [] : lanIPs(), port: PORT, net, cloud: CLOUD });
+    if (p === '/api/results') return json(res, 200, { at: Date.now(), ages: AGES, questionsDone: game.used.size, players: resultRows([...players.values()]) });
     if (p === '/api/questions' && req.method === 'GET') return json(res, 200, questions);
     if (p === '/api/questions' && req.method === 'PUT') {
       const b = await readBody(req);

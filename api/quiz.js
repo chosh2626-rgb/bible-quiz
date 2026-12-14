@@ -62,6 +62,7 @@ module.exports = async function handler(req, res) {
 
     // --- 진행자 ---
     if (p === '/api/state') return json(res, 200, await quiz.hostState());
+    if (p === '/api/results') return json(res, 200, await quiz.results()); // 결과 내려받기
     if (p === '/api/questions' && method === 'GET') return json(res, 200, await quiz.getQuestions());
     if (p === '/api/questions' && method === 'PUT') {
       const b = await readBody(req);

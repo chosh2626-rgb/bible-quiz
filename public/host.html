@@ -17,6 +17,7 @@
     <button class="btn ghost" id="btnQR">📱 QR 크게</button>
     <button class="btn ghost" id="btnBoard">🏆 연령대별 순위</button>
     <button class="btn ghost" id="btnOverall">🥇 전체 순위</button>
+    <button class="btn ghost" id="btnResults">📥 결과 내려받기</button>
     <button class="btn ghost" id="btnManage">📝 문제 관리</button>
     <button class="btn ghost" id="btnReset">♻️ 초기화</button>
   </div>
@@ -424,7 +425,41 @@ window.closeQR = () => $('#qrBig').classList.add('hidden');
 $('#btnQR').onclick = openQR;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeQR(); });
 $('#btnOverall').onclick = () => { override = 'board'; boardTab = 'all'; render(); };
+// ---------- 결과 내려받기 (엑셀에서 열리는 CSV 파일) ----------
+async function downloadResults() {
+  let d;
+  try { d = await fetch('/api/results', { cache: 'no-store' }).then((r) => r.json()); } catch { d = null; }
+  if (!d || !Array.isArray(d.players)) { alert('결과를 가져오지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return false; }
+  if (!d.players.length) { alert('아직 참가자가 없어요.'); return false; }
+  const t = new Date(d.at);
+  const p2 = (n) => String(n).padStart(2, '0');
+  const when = `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())} ${p2(t.getHours())}:${p2(t.getMinutes())}`;
+  const cell = (v) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const line = (a) => a.map(cell).join(',');
+  const head = ['순위', '이름', '연령대', '연령대 순위', '점수', '맞힌 문제 수', '정답까지 걸린 시간 합계(초)'];
+  const row = (p, r) => [r, p.name, p.age, p.ageRank, p.score, p.correct, (p.totalTime / 1000).toFixed(2)];
+  const out = [line(['집밥 프로젝트 은혜제 결과']), line(['저장한 시각', when]), line(['참가 인원', d.players.length + '명']), line(['낸 문제 수', d.questionsDone + '문제']), ''];
+  out.push(line(['■ 전체 순위']), line(head), ...d.players.map((p) => line(row(p, p.rank))), '');
+  for (const a of d.ages) {
+    const list = d.players.filter((p) => p.age === a);
+    out.push(line([`■ ${a} 순위 (${list.length}명)`]), line(head));
+    out.push(...(list.length ? list.map((p) => line(row(p, p.ageRank))) : [line(['참가자 없음'])]), '');
+  }
+  // 엑셀에서 한글이 깨지지 않도록 맨 앞에 BOM을 붙임
+  const blob = new Blob(['\uFEFF' + out.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  // 파일 이름은 어느 컴퓨터에서도 깨지지 않게 영어로 (예: jipbap_result_2026-12-14_00-20.csv)
+  a.download = `jipbap_result_${when.replace(' ', '_').replace(':', '-')}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  return true;
+}
+$('#btnResults').onclick = downloadResults;
+
 $('#btnReset').onclick = async () => {
+  // 지우기 전에 결과를 먼저 저장하도록 안내
+  if (S && S.playerCount && confirm('초기화하면 점수와 순위가 지워져요.\n\n먼저 결과를 내려받을까요?\n[확인] 결과 파일 저장 후 계속   [취소] 저장하지 않고 계속')) await downloadResults();
   const all = confirm('참가자 명단까지 모두 지울까요?\n\n[확인] 참가자까지 모두 삭제 (새 대회)\n[취소] 다음 단계에서 점수만 초기화 선택');
   if (all) { await post('/api/host/reset', { clearPlayers: true }); }
   else if (confirm('참가자는 그대로 두고 점수만 0점으로 초기화할까요?')) { await post('/api/host/reset', { clearPlayers: false }); }
